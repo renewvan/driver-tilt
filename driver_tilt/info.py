@@ -1,4 +1,4 @@
-"""Driver info: the retained payload on renewvan/tilt/info.
+"""Driver info: the retained payload on renewvan/driver/tilt/info.
 
 Copied (not shared) into every renewvan Python Driver, deliberately -- see
 hub's ADR 0001. It loads the static manifest, then adds the two values that

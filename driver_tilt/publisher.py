@@ -18,8 +18,8 @@ from driver_tilt.config import MqttConfig
 
 logger = logging.getLogger(__name__)
 
-HEALTH_TOPIC = "renewvan/tilt/health"
-INFO_TOPIC = "renewvan/tilt/info"
+HEALTH_TOPIC = "renewvan/driver/tilt/health"
+INFO_TOPIC = "renewvan/driver/tilt/info"
 
 
 class Publisher:

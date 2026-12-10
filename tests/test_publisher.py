@@ -15,7 +15,7 @@ MQTT = MqttConfig(
 )
 
 INFO = '{"driver": "tilt", "version": "dev"}'
-DRIVER_TOPIC = "renewvan/tilt/tilt/driver"
+DRIVER_TOPIC = "renewvan/entity/tilt/tilt/driver"
 IDENTITY = {DRIVER_TOPIC: '"tilt"'}
 
 
@@ -103,3 +103,8 @@ def test_info_stays_retained_when_the_driver_goes_offline(monkeypatch) -> None:
     assert fake.published == [(HEALTH_TOPIC, "offline", True)]
     # The last will (a crash) likewise only flips health.
     assert fake.will == (HEALTH_TOPIC, "offline", True)
+
+
+def test_info_and_health_live_under_the_driver_kind() -> None:
+    assert INFO_TOPIC == "renewvan/driver/tilt/info"
+    assert HEALTH_TOPIC == "renewvan/driver/tilt/health"

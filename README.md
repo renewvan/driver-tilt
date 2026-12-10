@@ -14,11 +14,11 @@ Samples taken under braking/cornering/bumps (acceleration magnitude outside
 
 ## Topics published
 
-Retained, under `renewvan/tilt/<id>/` (default id `tilt`). One identity field,
+Retained, under `renewvan/entity/tilt/<id>/` (default id `tilt`). One identity field,
 the rest live:
 
 - `driver` — JSON string, always `"tilt"`: this Driver's key, the same slug as
-  the `renewvan/tilt/info` segment, so consumers can attribute the instance to
+  the `renewvan/driver/tilt/info` segment, so consumers can attribute the instance to
   its owning Driver. Published on **every connect, after `info` and before
   `online`**, so a retained copy exists the moment the Driver is seen online.
   Consumers must tolerate it being absent (an older Driver).
@@ -39,7 +39,7 @@ so the retained value never goes silently stale.
 
 **Command topic** (unretained):
 
-- `renewvan/tilt/<id>/level_zero/set` — any payload captures the current
+- `renewvan/entity/tilt/<id>/level_zero/set` — any payload captures the current
   smoothed attitude as the new level (park the van level first). Payload
   `reset` clears it. The offsets persist in `<state_dir>/<id>.json` (default
   `state/` next to the package), so a restart keeps the install zero, and the
@@ -47,10 +47,10 @@ so the retained value never goes silently stale.
   volume and set `state_dir` to it** (hub's compose mounts one at `/app/state`),
   or the zero is lost whenever the container is recreated.
 
-**Driver liveness:** `renewvan/tilt/health` — `online`/`offline` via MQTT LWT
-(3 segments, not 4, same as driver-tank).
+**Driver liveness:** `renewvan/driver/tilt/health` — `online`/`offline` via MQTT LWT
+(under `renewvan/driver/`, apart from the tilt entity; see hub ADR 0039).
 
-**Driver info:** `renewvan/tilt/info` — retained JSON describing this Driver:
+**Driver info:** `renewvan/driver/tilt/info` — retained JSON describing this Driver:
 `driver`, `product`, `source`, `publishes` (and `manufacturer`/`homepage`) from
 `manifest.json`, plus `version` and, when available, `board_serial`. It is
 published on **every connect, immediately before `online`**, and stays
