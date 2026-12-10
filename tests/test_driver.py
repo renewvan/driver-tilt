@@ -65,31 +65,35 @@ def run_reads(pub, imu, driver_config, state, n, start=0.0, step=0.5) -> None:
 def test_first_read_publishes_attitude_and_ok_status() -> None:
     pub, state = FakePublisher(), TiltState()
     run_reads(pub, FakeImu([tilted(3.0, -2.0)]), DRIVER, state, 1)
-    assert json.loads(pub.last("renewvan/tilt/tilt/roll_deg")) == pytest.approx(3.0, abs=0.01)
-    assert json.loads(pub.last("renewvan/tilt/tilt/pitch_deg")) == pytest.approx(-2.0, abs=0.01)
-    assert json.loads(pub.last("renewvan/tilt/tilt/status")) == "ok"
+    assert json.loads(pub.last("renewvan/entity/tilt/tilt/roll_deg")) == pytest.approx(
+        3.0, abs=0.01
+    )
+    assert json.loads(pub.last("renewvan/entity/tilt/tilt/pitch_deg")) == pytest.approx(
+        -2.0, abs=0.01
+    )
+    assert json.loads(pub.last("renewvan/entity/tilt/tilt/status")) == "ok"
 
 
 def test_unchanged_attitude_inside_deadband_is_not_republished_until_heartbeat() -> None:
     pub, state = FakePublisher(), TiltState()
     imu = FakeImu([tilted(2.0, 0.0)] * 100)
     run_reads(pub, imu, DRIVER, state, 10)  # 0..4.5 s, far below heartbeat_s=30
-    assert pub.topics().count("renewvan/tilt/tilt/roll_deg") == 1
+    assert pub.topics().count("renewvan/entity/tilt/tilt/roll_deg") == 1
     read_and_publish(pub, imu, DRIVER, state, AXES, DRIVER.heartbeat_s + 1)
-    assert pub.topics().count("renewvan/tilt/tilt/roll_deg") == 2
+    assert pub.topics().count("renewvan/entity/tilt/tilt/roll_deg") == 2
 
 
 def test_status_only_republished_on_transition() -> None:
     pub, state = FakePublisher(), TiltState()
     run_reads(pub, FakeImu([tilted(1.0)] * 5), DRIVER, state, 5)
-    assert pub.topics().count("renewvan/tilt/tilt/status") == 1
+    assert pub.topics().count("renewvan/entity/tilt/tilt/status") == 1
 
 
 def test_motion_beyond_deadband_republishes() -> None:
     driver_config = replace(DRIVER, smoothing_alpha=1.0)
     pub, state = FakePublisher(), TiltState()
     run_reads(pub, FakeImu([tilted(0.0), tilted(1.0)]), driver_config, state, 2)
-    assert pub.topics().count("renewvan/tilt/tilt/roll_deg") == 2
+    assert pub.topics().count("renewvan/entity/tilt/tilt/roll_deg") == 2
 
 
 def test_dynamic_sample_is_ignored_once_estimate_exists() -> None:
@@ -137,8 +141,8 @@ def test_zero_vector_read_counts_as_failure() -> None:
     pub, state = FakePublisher(), TiltState()
     seq = [(0.0, 0.0, 0.0)] * DRIVER.error_threshold
     run_reads(pub, FakeImu(seq), DRIVER, state, len(seq))
-    assert json.loads(pub.last("renewvan/tilt/tilt/status")) == "sensor_error"
-    assert "renewvan/tilt/tilt/roll_deg" not in pub.topics()
+    assert json.loads(pub.last("renewvan/entity/tilt/tilt/status")) == "sensor_error"
+    assert "renewvan/entity/tilt/tilt/roll_deg" not in pub.topics()
 
 
 def test_level_zero_command_zeroes_current_attitude_and_persists(tmp_path: Path) -> None:
@@ -149,10 +153,12 @@ def test_level_zero_command_zeroes_current_attitude_and_persists(tmp_path: Path)
     assert corrected(state) == pytest.approx((0.0, 0.0), abs=0.01)
     assert load_offsets(driver_config.id, tmp_path) == pytest.approx((4.0, -1.5), abs=0.01)
     # The next read must publish immediately (0/0), not wait for the heartbeat.
-    before = pub.topics().count("renewvan/tilt/tilt/roll_deg")
+    before = pub.topics().count("renewvan/entity/tilt/tilt/roll_deg")
     read_and_publish(pub, FakeImu([tilted(4.0, -1.5)]), driver_config, state, AXES, 1.0)
-    assert pub.topics().count("renewvan/tilt/tilt/roll_deg") == before + 1
-    assert json.loads(pub.last("renewvan/tilt/tilt/roll_deg")) == pytest.approx(0.0, abs=0.01)
+    assert pub.topics().count("renewvan/entity/tilt/tilt/roll_deg") == before + 1
+    assert json.loads(pub.last("renewvan/entity/tilt/tilt/roll_deg")) == pytest.approx(
+        0.0, abs=0.01
+    )
 
 
 def test_level_zero_applies_to_later_motion(tmp_path: Path) -> None:
@@ -227,6 +233,7 @@ def test_run_persists_and_restores_level_zero_via_the_configured_state_dir(
             def disconnect(self) -> None: ...
 
             def subscribe(self, topic: str, callback) -> None:
+                captured["command_topic"] = topic
                 captured["command"] = callback
 
         class RunImu(FakeImu):
@@ -248,6 +255,7 @@ def test_run_persists_and_restores_level_zero_via_the_configured_state_dir(
         monkeypatch.setattr(driver.time, "sleep", lambda _s: None)
         with pytest.raises(StopLoop):
             driver.run(config)
+        assert captured["command_topic"] == "renewvan/entity/tilt/tilt/level_zero/set"
         return captured["state"]
 
     default_file = driver.DEFAULT_STATE_DIR / f"{driver_config.id}.json"
@@ -264,8 +272,8 @@ def test_run_persists_and_restores_level_zero_via_the_configured_state_dir(
 
 
 def test_identity_topics_name_the_owning_driver_retained_json_string() -> None:
-    assert identity_topics("tilt", "tilt") == {"renewvan/tilt/tilt/driver": '"tilt"'}
-    assert identity_topics("rear", "tilt") == {"renewvan/tilt/rear/driver": '"tilt"'}
+    assert identity_topics("tilt", "tilt") == {"renewvan/entity/tilt/tilt/driver": '"tilt"'}
+    assert identity_topics("rear", "tilt") == {"renewvan/entity/tilt/rear/driver": '"tilt"'}
 
 
 def test_run_hands_the_publisher_the_driver_key_from_the_manifest(
@@ -304,5 +312,7 @@ def test_run_hands_the_publisher_the_driver_key_from_the_manifest(
     with pytest.raises(StopLoop):
         driver.run(config)
 
-    assert seen["identity"] == {"renewvan/tilt/rear/driver": json.dumps(seen["info"]["driver"])}
+    assert seen["identity"] == {
+        "renewvan/entity/tilt/rear/driver": json.dumps(seen["info"]["driver"])
+    }
     assert seen["info"]["driver"] == "tilt"

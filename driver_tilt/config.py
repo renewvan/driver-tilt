@@ -35,7 +35,7 @@ class MqttConfig:
 
 @dataclass(frozen=True)
 class DriverConfig:
-    id: str  # entity instance id: topic path segment, e.g. renewvan/tilt/<id>/...
+    id: str  # entity instance id: topic path segment, e.g. renewvan/entity/tilt/<id>/...
     update_interval_ms: int
     i2c_bus: int
     i2c_address: int

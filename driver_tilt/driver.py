@@ -1,8 +1,8 @@
 """Publish loop: MPU-6050 accel read -> axis remap -> roll/pitch ->
-renewvan/tilt/<id>/<property>.
+renewvan/entity/tilt/<id>/<property>.
 
 Identity field (retained, republished on every MQTT (re)connect by the Publisher):
-  driver               this Driver's key ("tilt"), the segment of renewvan/tilt/info
+  driver               this Driver's key ("tilt"), the segment of renewvan/driver/tilt/info
 
 Live fields (retained, published on change beyond a deadband, plus a
 heartbeat so a retained value never goes silently stale):
@@ -10,7 +10,7 @@ heartbeat so a retained value never goes silently stale):
   status               ok | sensor_error
 
 Command topic (unretained):
-  renewvan/tilt/<id>/level_zero/set   capture the current attitude as level.
+  renewvan/entity/tilt/<id>/level_zero/set   capture the current attitude as level.
       Payload "reset" (or "null") clears the stored offset.
 The offsets persist in state/<id>.json so a restart keeps the install zero.
 """
@@ -68,7 +68,7 @@ def identity_topics(entity_id: str, driver_key: str) -> dict[str, str]:
 
 
 def _topic(entity_id: str, prop: str) -> str:
-    return f"renewvan/tilt/{entity_id}/{prop}"
+    return f"renewvan/entity/tilt/{entity_id}/{prop}"
 
 
 def _state_path(entity_id: str, state_dir: Path = _STATE_DIR) -> Path:
@@ -196,7 +196,7 @@ def handle_level_zero_command(
     payload: str,
     state_dir: Path = _STATE_DIR,
 ) -> None:
-    """Handle renewvan/tilt/<id>/level_zero/set.
+    """Handle renewvan/entity/tilt/<id>/level_zero/set.
 
     Any payload captures the current smoothed attitude as the new level;
     "reset"/"null" clears it. The republish is immediate so subscribers see
