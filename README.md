@@ -51,7 +51,7 @@ so the retained value never goes silently stale.
 (under `renewvan/driver/`, apart from the tilt entity; see hub ADR 0039).
 
 **Driver info:** `renewvan/driver/tilt/info` — retained JSON describing this Driver:
-`driver`, `product`, `source`, `publishes` (and `manufacturer`/`homepage`) from
+`driver`, `product`, `source`, `publishes` (and `manufacturer`) from
 `manifest.json`, plus `version` and, when available, `board_serial`. It is
 published on **every connect, immediately before `online`**, and stays
 retained when the Driver goes offline (it is never cleared, not even by the
