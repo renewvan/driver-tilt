@@ -1,8 +1,7 @@
 {
   "driver": "tilt",
   "product": "Tilt sensor",
-  "source": "MPU-6050 IMU over I2C",
   "publishes": ["tilt"],
   "manufacturer": "renewvan",
-  "homepage": "https://github.com/renewvan/driver-tilt"
+  "source": "https://github.com/renewvan/driver-tilt"
 }

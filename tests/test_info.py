@@ -8,7 +8,7 @@ from driver_tilt.info import build_info
 MANIFEST = {
     "driver": "tilt",
     "product": "Tilt sensor",
-    "source": "MPU-6050 IMU over I2C",
+    "source": "https://github.com/renewvan/driver-tilt",
     "publishes": ["tilt"],
 }
 
